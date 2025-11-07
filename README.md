@@ -1,30 +1,42 @@
-# 🏦 AFP Chatbot con RAG - Sistema de Consultas Inteligentes
+# 🏦 RAG Chatbot con LangChain + FAISS - Sistema de Consultas Inteligentes
 
-Una aplicación web que implementa **RAG (Retrieval-Augmented Generation)** para responder consultas sobre el cuarto retiro de AFP en Perú, combinando búsquedas locales con información específica y respuestas contextuales.
+Una aplicación web que implementa **RAG (Retrieval-Augmented Generation)** usando **LangChain** y **FAISS** para responder consultas sobre el cuarto retiro de AFP en Perú, combinando búsquedas locales con información específica y respuestas contextuales.
+
+## 🛠️ Tecnologías Principales
+
+Este proyecto utiliza:
+- **LangChain**: Framework para construir aplicaciones con modelos de lenguaje
+- **FAISS**: Biblioteca de Facebook AI para búsqueda eficiente de similitud en vectores
+- **FastAPI**: Framework web moderno para Python
+- **React + TypeScript**: Frontend moderno y type-safe
+- **HuggingFace Embeddings**: Modelos de embeddings para representación semántica
 
 ## 🧠 ¿Qué es RAG y cómo funciona en este proyecto?
 
 ### ¿Qué es RAG?
 **RAG (Retrieval-Augmented Generation)** es una técnica de inteligencia artificial que combina:
-1. **Retrieval (Recuperación)**: Busca información relevante en una base de datos local
-2. **Augmented Generation (Generación Aumentada)**: Usa esa información para generar respuestas más precisas y contextuales
+1. **Retrieval (Recuperación)**: Busca información relevante en una base de datos local usando **FAISS** para búsqueda vectorial eficiente
+2. **Augmented Generation (Generación Aumentada)**: Usa esa información para generar respuestas más precisas y contextuales con **LangChain**
 
-### ¿Cómo funciona nuestro RAG?
+### ¿Cómo funciona nuestro RAG con LangChain + FAISS?
 
 ```mermaid
 graph TD
-    A[Usuario hace pregunta] --> B[Sistema busca en vectorstore local]
-    B --> C{¿Encuentra información relevante?}
-    C -->|Sí| D[Combina información local + contexto]
-    C -->|No| E[Busca en internet/OpenAI]
-    D --> F[Genera respuesta basada en datos locales]
-    E --> G[Genera respuesta con información externa]
-    F --> H[Respuesta al usuario]
-    G --> H
+    A[Usuario hace pregunta] --> B[LangChain: Convierte pregunta a embedding]
+    B --> C[FAISS: Búsqueda de similitud en vectorstore]
+    C --> D{¿Encuentra información relevante?}
+    D -->|Sí| E[LangChain: Combina información local + contexto]
+    D -->|No| F[Busca en internet/OpenAI]
+    E --> G[Genera respuesta basada en datos locales]
+    F --> H[Genera respuesta con información externa]
+    G --> I[Respuesta al usuario]
+    H --> I
 ```
 
-### Ventajas de nuestro sistema RAG:
+### Ventajas de nuestro sistema RAG con LangChain + FAISS:
 - ✅ **Información específica**: Usa datos oficiales sobre el 4to retiro de AFP en Perú
+- ✅ **Búsqueda eficiente con FAISS**: Búsqueda vectorial rápida y escalable
+- ✅ **Pipeline con LangChain**: Procesamiento de documentos, embeddings y búsqueda semántica
 - ✅ **Respuestas contextuales**: Las respuestas están basadas en información real y actualizada
 - ✅ **Búsqueda semántica**: Encuentra información relevante aunque no uses las palabras exactas
 - ✅ **Fallback inteligente**: Si no encuentra información local, puede buscar en internet
@@ -70,7 +82,7 @@ PORT=8000
 
 **⚠️ IMPORTANTE**: El archivo `.env` está en `.gitignore` por seguridad.
 
-### 4. Procesar los Datos (Crear Vectorstore)
+### 4. Procesar los Datos (Crear Vectorstore con LangChain + FAISS)
 
 ```bash
 # Asegúrate de estar en el directorio backend con el venv activado
@@ -83,9 +95,9 @@ python ingest.py
 
 Este comando:
 - Lee el archivo `data/data1.txt` con información sobre el 4to retiro de AFP
-- Divide el texto en chunks para mejor búsqueda
-- Crea embeddings usando el modelo `sentence-transformers/all-MiniLM-L6-v2`
-- Guarda el vectorstore en `vector_store/`
+- **LangChain**: Divide el texto en chunks usando `RecursiveCharacterTextSplitter`
+- **LangChain**: Crea embeddings usando el modelo `sentence-transformers/all-MiniLM-L6-v2` con `HuggingFaceEmbeddings`
+- **FAISS**: Crea y guarda el vectorstore en `vector_store/` para búsqueda eficiente
 
 ### 5. Configurar el Frontend
 
@@ -117,13 +129,13 @@ npm run dev
 - **Backend API**: http://localhost:8000
 - **Documentación API**: http://localhost:8000/docs
 
-## 🔍 Cómo Funciona la Búsqueda
+## 🔍 Cómo Funciona la Búsqueda con LangChain + FAISS
 
-### 1. Búsqueda Local (RAG)
+### 1. Búsqueda Local (RAG con LangChain + FAISS)
 Cuando haces una pregunta, el sistema:
-1. Convierte tu pregunta en un vector usando embeddings
-2. Busca en el vectorstore local los documentos más similares
-3. Combina la información encontrada para generar una respuesta contextual
+1. **LangChain**: Convierte tu pregunta en un vector usando embeddings (`HuggingFaceEmbeddings`)
+2. **FAISS**: Busca en el vectorstore local los documentos más similares usando búsqueda de similitud vectorial
+3. **LangChain**: Combina la información encontrada para generar una respuesta contextual
 
 ### 2. Fallback a Internet
 Si no encuentra información relevante localmente, puede:
@@ -317,12 +329,18 @@ GET /search?query=cronograma%20DNI
 Este proyecto es ideal para aprender:
 
 1. **RAG (Retrieval-Augmented Generation)**
-2. **Embeddings y búsqueda semántica**
-3. **Vectorstores con FAISS**
-4. **APIs REST con FastAPI**
-5. **Frontend con React y TypeScript**
-6. **Procesamiento de texto con LangChain**
-7. **Integración de sistemas de IA**
+2. **LangChain**: Framework completo para aplicaciones con LLMs
+   - Document loaders (`TextLoader`)
+   - Text splitters (`RecursiveCharacterTextSplitter`)
+   - Embeddings (`HuggingFaceEmbeddings`)
+   - Vectorstores (`FAISS`)
+3. **FAISS**: Búsqueda eficiente de similitud en vectores
+4. **Embeddings y búsqueda semántica**
+5. **Vectorstores con FAISS**
+6. **APIs REST con FastAPI**
+7. **Frontend con React y TypeScript**
+8. **Procesamiento de texto con LangChain**
+9. **Integración de sistemas de IA**
 
 ## 🔒 Consideraciones de Seguridad
 
@@ -359,4 +377,4 @@ Este proyecto está bajo la Licencia MIT. Ver el archivo `LICENSE` para más det
 
 **Desarrollado con ❤️ para enseñar RAG y sistemas de IA a estudiantes**
 
-*Este proyecto demuestra cómo implementar un sistema RAG completo, desde el procesamiento de datos hasta la interfaz de usuario, usando tecnologías modernas de IA.*
+*Este proyecto demuestra cómo implementar un sistema RAG completo con **LangChain** y **FAISS**, desde el procesamiento de datos hasta la interfaz de usuario, usando tecnologías modernas de IA.*
